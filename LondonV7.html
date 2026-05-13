@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Victorian Emporium | Лавка Диковин</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #f4ecd8;
+            --ink: #2c2420;
+            --brass: #b5894b;
+            --mahogany: #4a1d1d;
+            --accent: #7d6342;
+            --success: #2d5a27;
+            --error: #8b0000;
+        }
+
+        body {
+            background-color: #dcd0b9;
+            background-image: url("https://www.transparenttextures.com/patterns/pinstriped-suit.png");
+            color: var(--ink);
+            font-family: 'Lora', serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-vintage { font-family: 'Playfair Display', serif; letter-spacing: 1px; }
+
+        .paper-card {
+            background-color: var(--paper);
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            border: 1px solid #c9b99a;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .paper-card::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            box-shadow: inset 0 0 50px rgba(125,99,66,0.15);
+        }
+
+        .product-card:hover { transform: scale(1.02); box-shadow: 8px 8px 20px rgba(0,0,0,0.15); }
+
+        .rarity-common    { border-top: 3px solid #7d7d7d; }
+        .rarity-rare      { border-top: 3px solid #4a6741; }
+        .rarity-epic      { border-top: 3px solid #704a4a; }
+        .rarity-legendary { border-top: 3px solid var(--brass); }
+
+        
+        .cat-machinery   { border-bottom: 2px solid #4a5568; }
+        .cat-apparel     { border-bottom: 2px solid #744210; }
+        .cat-curiosities { border-bottom: 2px solid #553c9a; }
+        .cat-apothecary  { border-bottom: 2px solid #276749; }
+        .cat-literature  { border-bottom: 2px solid #742a2a; }
+
+        .btn-vintage {
+            background-color: var(--mahogany);
+            color: var(--paper);
+            border: 2px solid var(--brass);
+            font-family: 'Playfair Display', serif;
+            font-variant: small-caps;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-vintage:hover:not(:disabled) { background-color: #5e2626; filter: sepia(0.2); }
+        .btn-vintage:disabled { opacity: 0.5; cursor: not-allowed; border-color: #777; }
+
+        .divider { height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 20px 0; }
+        .ornament { font-size: 24px; color: var(--brass); text-align: center; margin: 10px 0; }
+
+        input, select {
+            background: var(--paper) !important;
+            border: 1px solid var(--accent) !important;
+            color: var(--ink) !important;
+            font-style: italic;
+            transition: border-color 0.3s ease;
+        }
+        input.valid-input   { border-color: var(--success) !important; border-width: 2px !important; }
+        input.invalid-input { border-color: var(--error) !important;   border-width: 2px !important; }
+
+        .modal { display: none; background: rgba(44,36,32,0.8); backdrop-filter: blur(4px); }
+
+        @keyframes inkFade { from { opacity:0; filter:grayscale(100%); } to { opacity:1; filter:grayscale(0%); } }
+        .animate-ink { animation: inkFade 0.8s ease forwards; }
+
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-10px)} 40%,80%{transform:translateX(10px)} }
+        .shake-animation { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+
+        @keyframes drawCheck {
+            0%   { stroke-dashoffset: 100; opacity: 0; }
+            100% { stroke-dashoffset: 0;   opacity: 1; }
+        }
+        .success-checkmark { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawCheck 1s ease forwards 0.3s; }
+
+        .item-stamp {
+            width: 60px; height: 60px;
+            border: 2px solid var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Playfair Display', serif; font-weight: bold; font-size: 24px;
+            border-radius: 50%; opacity: 0.7;
+            background: rgba(181,137,75,0.1);
+        }
+
+        @keyframes cartJump { 0%{transform:scale(1)} 50%{transform:scale(1.3) translateY(-5px)} 100%{transform:scale(1)} }
+        .animate-jump { animation: cartJump 0.3s cubic-bezier(0.175,0.885,0.32,1.275); }
+
+        .control-panel { transform: translateY(calc(100% - 3.5rem)); transition: transform 0.5s cubic-bezier(0.4,0,0.2,1); }
+        @media (hover: hover) { .control-panel:hover { transform: translateY(0); } }
+        .control-panel.open-touch { transform: translateY(0); }
+
+        .cart-scroll::-webkit-scrollbar { width: 6px; }
+        .cart-scroll::-webkit-scrollbar-track { background: var(--paper); }
+        .cart-scroll::-webkit-scrollbar-thumb { background: var(--brass); border-radius: 3px; }
+
+        .step-content { display: none; animation: inkFade 0.4s ease forwards; }
+        .step-content.active { display: block; }
+
+        .field-error { display: none; font-size: 10px; color: var(--error); font-style: italic; margin-top: 4px; }
+        .field-error.visible { display: block; }
+
+        
+        .featured-card {
+            background-color: #2c2420;
+            background-image: url("https://www.transparenttextures.com/patterns/dark-mosaic.png");
+            border: 2px solid var(--brass);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+        }
+        @keyframes featuredFade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .featured-fade { animation: featuredFade 0.7s ease forwards; }
+
+        .featured-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: rgba(181,137,75,0.35); border: none; cursor: pointer; transition: background 0.2s;
+        }
+        .featured-dot.active { background: var(--brass); }
+
+        
+        .rarity-chip {
+            font-size: 11px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+            border: 1px solid transparent; transition: all 0.15s; font-family: 'Playfair Display', serif;
+            font-variant: small-caps; white-space: nowrap;
+        }
+        .chip-all       { border-color: var(--accent); color: var(--accent); }
+        .chip-all.on    { background: var(--accent); color: var(--paper); }
+        .chip-common    { border-color: #7d7d7d; color: #555; }
+        .chip-common.on { background: #7d7d7d; color: #fff; }
+        .chip-rare      { border-color: #4a6741; color: #4a6741; }
+        .chip-rare.on   { background: #4a6741; color: #fff; }
+        .chip-epic      { border-color: #704a4a; color: #704a4a; }
+        .chip-epic.on   { background: #704a4a; color: #fff; }
+        .chip-legendary { border-color: var(--brass); color: var(--brass); }
+        .chip-legendary.on { background: var(--brass); color: #fff; }
+
+        
+        input[type=range] {
+            -webkit-appearance: none; appearance: none;
+            height: 4px; border-radius: 2px; outline: none;
+            background: linear-gradient(to right, var(--brass) 0%, var(--brass) 50%, #c9b99a 50%) !important;
+            border: none !important; padding: 0 !important;
+            font-style: normal !important; cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 16px; height: 16px;
+            border-radius: 50%; background: var(--mahogany);
+            border: 2px solid var(--brass); cursor: pointer;
+        }
+
+        
+        .stock-bar { height: 3px; border-radius: 2px; transition: width 0.4s ease; }
+
+        
+        .recently-scroll { overflow-x: auto; scrollbar-width: none; }
+        .recently-scroll::-webkit-scrollbar { display: none; }
+
+        
+        #toast { transition: all 0.4s cubic-bezier(0.4,0,0.2,1); }
+        #toast.toast-success { background: #2d5a27; }
+        #toast.toast-error   { background: #8b0000; }
+        #toast.toast-info    { background: #2c4a7d; }
+        #toast.toast-promo   { background: #5c3d11; border-color: var(--brass); }
+
+        
+        .badge-new {
+            font-size: 9px; background: var(--mahogany); color: var(--paper);
+            border: 1px solid var(--brass); padding: 1px 6px; border-radius: 2px;
+            font-family: 'Playfair Display', serif; font-variant: small-caps;
+            letter-spacing: 0.05em; white-space: nowrap;
+        }
+
+        
+        .sold-out-overlay {
+            position: absolute; inset: 0; background: rgba(244,236,216,0.7);
+            display: flex; align-items: center; justify-content: center; z-index: 10;
+            border-radius: 0;
+        }
+        .sold-out-stamp {
+            font-family: 'Playfair Display', serif; font-size: 18px; font-weight: bold;
+            color: var(--error); border: 3px solid var(--error); padding: 6px 16px;
+            transform: rotate(-15deg); opacity: 0.85; letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        
+        .related-card {
+            background: rgba(255,255,255,0.4); border: 1px solid #c9b99a;
+            border-radius: 4px; padding: 10px; cursor: pointer; transition: background 0.2s;
+        }
+        .related-card:hover { background: rgba(255,255,255,0.7); }
+
+        
+        .promo-active { background: rgba(45,90,39,0.08); border: 1px dashed var(--success); border-radius: 4px; padding: 6px 10px; }
+    </style>
+</head>
+<body class="p-4 md:p-8 pt-12 pb-44">
+
+    
+    <header class="max-w-7xl mx-auto mb-8 text-center">
+        <div class="ornament">❧ ◈ ☙</div>
+        <h1 class="text-4xl md:text-6xl font-bold mb-2">The Victorian Emporium</h1>
+        <p class="text-accent italic tracking-widest uppercase text-sm">Поставщики Её Величества и лучших домов Лондона</p>
+        <div class="divider"></div>
+        <div class="flex flex-wrap justify-center gap-4 text-[11px] uppercase tracking-widest text-accent/70 font-bold mt-2">
+            <span>⚙ Механизмы</span><span>·</span>
+            <span>🎩 Гардероб</span><span>·</span>
+            <span>🔮 Диковины</span><span>·</span>
+            <span>⚗ Аптека</span><span>·</span>
+            <span>📜 Словесность</span>
+        </div>
+    </header>
+
+    
+    <section class="max-w-7xl mx-auto mb-8" id="featuredSection">
+        <div class="featured-card rounded-sm overflow-hidden">
+            <div class="px-6 pt-4 pb-2 border-b border-brass/30">
+                <p class="text-brass text-[10px] uppercase tracking-[0.2em] font-bold">❧ Особое предложение недели ☙</p>
+            </div>
+            <div id="featuredContent" class="flex flex-col md:flex-row gap-6 p-6 md:p-8 min-h-[160px]"></div>
+            <div class="flex justify-center gap-2 pb-4" id="featuredDots"></div>
+        </div>
+    </section>
+
+    
+    <section class="max-w-7xl mx-auto mb-6" id="recentlyViewedSection" style="display:none;">
+        <p class="text-[10px] uppercase tracking-widest text-accent font-bold mb-3">☙ Недавно осмотрено</p>
+        <div class="recently-scroll flex gap-4 pb-2" id="recentlyViewedList"></div>
+    </section>
+
+    
+    <main id="productGrid" class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 relative z-10 mb-20"></main>
+
+    
+    <div id="controlPanel" class="control-panel fixed bottom-0 left-0 w-full z-40 bg-[#dcd0b9] bg-[url('https://www.transparenttextures.com/patterns/pinstriped-suit.png')] border-t-4 border-double border-brass rounded-t-2xl shadow-[0_-15px_50px_rgba(0,0,0,0.4)] flex flex-col max-h-[90vh]">
+        <div id="panelHandle" class="h-14 shrink-0 flex items-center justify-between px-6 md:px-12 cursor-pointer bg-[#e8dec5] rounded-t-2xl border-b border-accent/20">
+            <div class="font-serif italic font-bold text-lg md:text-xl text-mahogany flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span class="hidden sm:inline">Архивы и Фильтры</span><span class="sm:hidden">Поиск</span>
+            </div>
+            <div class="text-accent text-sm uppercase tracking-widest font-bold hidden md:block">❧ Наведите для раскрытия ☙</div>
+            <div class="font-serif italic font-bold text-lg md:text-xl text-mahogany flex items-center gap-3 relative">
+                <span class="hidden sm:inline">Ваш Саквояж</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span id="cartBadge" class="absolute -top-2 -right-3 bg-mahogany text-paper text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center border-2 border-brass transition-transform">0</span>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto overflow-x-hidden p-6 md:p-8 flex flex-col lg:flex-row gap-8 lg:gap-12 cart-scroll">
+            
+            <div class="w-full lg:w-1/2 flex flex-col gap-5">
+                <h2 class="text-2xl font-bold text-mahogany italic border-b border-accent/30 pb-2">Поиск по реестру</h2>
+                <div>
+                    <label class="text-[10px] uppercase font-bold text-accent block mb-1">Название предмета</label>
+                    <input type="text" id="searchInput" placeholder="Введите название..." class="w-full py-3 px-4 rounded-sm shadow-sm text-lg">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] uppercase font-bold text-accent block mb-1">Отдел</label>
+                        <select id="categoryFilter" class="w-full py-2 px-3 rounded-sm shadow-sm">
+                            <option value="all">Все отделы</option>
+                            <option value="machinery">⚙ Механизмы</option>
+                            <option value="apparel">🎩 Гардероб</option>
+                            <option value="curiosities">🔮 Диковины</option>
+                            <option value="apothecary">⚗ Аптека</option>
+                            <option value="literature">📜 Словесность</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase font-bold text-accent block mb-1">Ценность</label>
+                        <select id="sortOrder" class="w-full py-2 px-3 rounded-sm shadow-sm">
+                            <option value="default">По умолчанию</option>
+                            <option value="low">Сначала доступные</option>
+                            <option value="high">Сначала элитные</option>
+                            <option value="name">По названию</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="text-[10px] uppercase font-bold text-accent block mb-2">Достоинство товара</label>
+                    <div class="flex flex-wrap gap-2" id="rarityChips">
+                        <button class="rarity-chip chip-all on" data-rarity="all">Все</button>
+                        <button class="rarity-chip chip-common" data-rarity="common">Ремесленный</button>
+                        <button class="rarity-chip chip-rare" data-rarity="rare">Отборный</button>
+                        <button class="rarity-chip chip-epic" data-rarity="epic">Патентованный</button>
+                        <button class="rarity-chip chip-legendary" data-rarity="legendary">Августейший</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="text-[10px] uppercase font-bold text-accent block mb-1">
+                        Макс. цена: <span id="maxPriceLabel" class="text-mahogany">любая</span>
+                    </label>
+                    <input type="range" id="priceSlider" min="0" max="11000" value="11000" step="120" class="w-full">
+                </div>
+                
+                <div class="flex items-center justify-between pt-2 border-t border-accent/20">
+                    <button id="clearFiltersBtn" class="text-xs text-accent italic hover:text-mahogany transition-colors border-b border-dashed border-accent hover:border-mahogany">
+                        Сбросить все фильтры
+                    </button>
+                    <label class="flex items-center gap-2 cursor-pointer group">
+                        <input type="checkbox" id="wishlistFilter" class="w-4 h-4 accent-mahogany cursor-pointer">
+                        <span class="text-sm font-bold text-mahogany italic group-hover:text-error transition-colors">
+                            Только желаемое (♥ <span id="wishlistCount" class="text-error">0</span>)
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            
+            <div class="w-full lg:w-1/2 flex flex-col h-[50vh] lg:h-auto lg:border-l border-double border-brass lg:pl-12 pt-8 lg:pt-0 border-t lg:border-t-0">
+                <h2 class="text-2xl font-bold text-mahogany italic border-b border-accent/30 pb-2 mb-4">Содержимое саквояжа</h2>
+                <div id="cartItemsContainer" class="flex-1 overflow-y-auto cart-scroll flex flex-col gap-4 pr-2"></div>
+                <div class="mt-4 pt-4 border-t border-accent/30">
+                    <div id="cartFooterContent">
+                        
+                        <div class="mb-4">
+                            <div class="flex gap-2">
+                                <input type="text" id="promoInput" placeholder="Промо-код..." class="flex-1 py-2 px-3 text-sm uppercase" maxlength="20">
+                                <button id="promoBtn" class="btn-vintage px-4 py-2 text-xs">Применить</button>
+                            </div>
+                            <div id="promoFeedback" class="text-[11px] mt-1 italic hidden"></div>
+                        </div>
+                        
+                        <div id="promoLine" class="hidden promo-active mb-2 flex justify-between items-center">
+                            <span class="text-xs text-success italic" id="promoLabel"></span>
+                            <span class="text-sm font-bold text-success" id="promoAmount"></span>
+                        </div>
+                        <div class="flex justify-between items-end mb-4">
+                            <span class="text-sm font-bold text-accent uppercase tracking-widest">Итого к оплате:</span>
+                            <span id="cartTotal" class="text-3xl font-bold text-ink font-vintage">£0</span>
+                        </div>
+                        <button id="checkoutBtn" class="btn-vintage w-full py-4 text-xl shadow-md">Оформить вексель</button>
+                    </div>
+                    <div id="emptyCartMessage" class="hidden text-center text-accent italic opacity-80 py-6 border-2 border-dashed border-accent/20">
+                        Ваш инвентарь пуст...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="productModal" class="modal fixed inset-0 z-[60] items-center justify-center p-4" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modalProductTitle">
+        <div class="paper-card border-4 border-double border-brass w-full max-w-2xl p-6 md:p-8 relative overflow-y-auto max-h-[90vh] shadow-2xl">
+            <div id="modalContent"></div>
+            <button id="closeModal" class="absolute top-4 right-4 text-accent hover:text-mahogany text-3xl font-serif" aria-label="Закрыть">&times;</button>
+        </div>
+    </div>
+
+    
+    <div id="checkoutModal" class="modal fixed inset-0 z-[70] items-center justify-center p-4" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+        <div id="checkoutCard" class="paper-card border-4 border-double border-brass max-w-lg w-full p-6 md:p-8 relative overflow-hidden shadow-2xl">
+            <button id="closeCheckoutModal" class="absolute top-4 right-4 text-accent hover:text-mahogany text-3xl font-serif" aria-label="Закрыть">&times;</button>
+            <h2 id="checkoutTitle" class="text-3xl font-bold text-mahogany mb-1 italic text-center font-vintage">Подписание Векселя</h2>
+            <p class="text-center text-accent italic text-sm mb-4">Оставьте ваши данные для регистрации покупки</p>
+            <div class="w-full bg-[#dcd0b9] border border-accent/30 h-2 mb-6 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-brass transition-all duration-500 w-0"></div>
+            </div>
+
+            <form id="registrationForm" autocomplete="off" novalidate>
+                
+                <div class="step-content active" data-step="1">
+                    <div class="mb-4">
+                        <label class="text-xs uppercase font-bold text-accent block mb-1">Полное Имя *</label>
+                        <input type="text" id="fullName" required placeholder="Сэр Артур Конан Дойл" class="w-full py-2 px-3 shadow-sm text-lg">
+                        <span class="field-error" id="fullNameError">Пожалуйста, укажите ваше имя</span>
+                    </div>
+                    <div class="mb-6">
+                        <label class="text-xs uppercase font-bold text-accent block mb-1">Почта *</label>
+                        <input type="email" id="email" required placeholder="gentleman@london.uk" class="w-full py-2 px-3 shadow-sm text-lg outline-none">
+                        <span class="field-error" id="emailError">Неверный формат почтового адреса</span>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" class="btn-vintage py-2 px-6 shadow-md next-btn">Далее ❧</button>
+                    </div>
+                </div>
+                
+                <div class="step-content" data-step="2">
+                    <div class="mb-4">
+                        <label class="text-xs uppercase font-bold text-accent block mb-1">Место жительства *</label>
+                        <input type="text" id="address" required placeholder="Бейкер-стрит, 221Б" class="w-full py-2 px-3 shadow-sm text-lg">
+                        <span class="field-error" id="addressError">Пожалуйста, укажите ваш адрес</span>
+                    </div>
+                    <div class="mb-6">
+                        <label class="text-xs uppercase font-bold text-accent block mb-1">Почтовый индекс (UK) *</label>
+                        <input type="text" id="zipCode" required placeholder="NW1 6XE" maxlength="8" class="w-full py-2 px-3 shadow-sm text-lg uppercase">
+                        <span class="field-error" id="zipCodeError">Введите корректный индекс Великобритании (NW1 6XE)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <button type="button" class="btn-vintage py-2 px-6 shadow-md opacity-70 prev-btn">☙ Назад</button>
+                        <button type="button" class="btn-vintage py-2 px-6 shadow-md next-btn">Далее ❧</button>
+                    </div>
+                </div>
+                
+                <div class="step-content" data-step="3">
+                    <div class="mb-4 relative">
+                        <label class="text-xs uppercase font-bold text-accent block mb-1">Номер карты *</label>
+                        <div class="relative">
+                            <input type="text" id="cardNumber" required placeholder="0000 0000 0000 0000" maxlength="19" class="w-full py-2 pl-10 pr-3 shadow-sm text-lg font-vintage tracking-widest outline-none">
+                            <div id="cardIcon" class="absolute left-2 top-1/2 -translate-y-1/2 text-accent opacity-50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h20"/><path d="M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>
+                            </div>
+                        </div>
+                        <span class="field-error" id="cardNumberError">Введите корректный 16-значный номер карты</span>
+                    </div>
+                    <div class="flex gap-4 mb-6">
+                        <div class="w-1/2">
+                            <label class="text-xs uppercase font-bold text-accent block mb-1">Срок действия *</label>
+                            <input type="text" id="expiryDate" required placeholder="ММ / ГГ" maxlength="7" class="w-full py-2 px-3 shadow-sm text-lg font-vintage text-center outline-none">
+                            <span class="field-error" id="expiryDateError">Введите дату в формате ММ / ГГ</span>
+                        </div>
+                        <div class="w-1/2">
+                            <label class="text-xs uppercase font-bold text-accent block mb-1">CVV *</label>
+                            <input type="password" id="cvv" required placeholder="***" maxlength="3" class="w-full py-2 px-3 shadow-sm text-lg font-vintage text-center outline-none tracking-[0.3em]">
+                            <span class="field-error" id="cvvError">Введите 3 цифры CVV</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between">
+                        <button type="button" class="btn-vintage py-2 px-6 shadow-md opacity-70 prev-btn">☙ Назад</button>
+                        <button type="submit" id="finalSubmitBtn" class="btn-vintage py-2 px-6 shadow-md bg-[#2d5a27] border-brass hover:bg-[#1f3f1b]">Оплатить</button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="successState" class="hidden flex-col items-center justify-center py-8">
+                <svg class="w-24 h-24 mb-4 text-[#2d5a27]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                    <circle cx="26" cy="26" r="25" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path class="success-checkmark" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M14 27l7 7 16-16"/>
+                </svg>
+                <h3 class="text-2xl font-bold text-mahogany font-vintage mb-2">Сделка Завершена!</h3>
+                <p id="successMessage" class="text-center text-ink italic opacity-80"></p>
+                <button id="closeSuccessBtn" class="mt-6 btn-vintage py-2 px-8">Вернуться к витрине</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-mahogany text-paper border border-brass px-8 py-4 rounded-sm shadow-2xl translate-y-20 opacity-0 z-[80] font-vintage italic text-center min-w-[300px] pointer-events-none">
+        Уведомление
+    </div>
+
+    <script>
+    const products = [
+        { id:1,  name:"Золотой Хронометр",         price:10800, category:"curiosities", rarity:"legendary", desc:"Швейцарская механика в корпусе из 18-каратного золота. Точность — 2 секунды в год.", code:"CHR", stock:2,  isNew:false },
+        { id:3,  name:"Паровой Автоматон",           price:1320,  category:"machinery",  rarity:"epic",      desc:"Миниатюрная модель для развлечения в кабинете. Заводится ключом, 40 движений.",    code:"STM", stock:4,  isNew:false },
+        { id:6,  name:"Механический Монокуляр",      price:216,   category:"machinery",  rarity:"common",    desc:"Улучшенная линза Цейсса для наблюдения за скачками и светскими событиями.",         code:"EYE", stock:23, isNew:false },
+        { id:7,  name:"Граммофон системы Эдисона",   price:1008,  category:"machinery",  rarity:"epic",      desc:"Чистейший звук для вашего музыкального салона. В комплекте 5 восковых цилиндров.",   code:"PHO", stock:3,  isNew:false },
+        { id:9,  name:"Пишущая машинка «Ундервуд»",  price:480,   category:"machinery",  rarity:"rare",      desc:"Надёжный инструмент для современной переписки. 78 клавиш, двухцветная лента.",       code:"TYP", stock:7,  isNew:false },
+        { id:11, name:"Пневматическая почта",         price:600,   category:"machinery",  rarity:"rare",      desc:"Настольная система трубок для передачи записок. Дальность — до 15 метров.",          code:"PNM", stock:5,  isNew:true  },
+        { id:12, name:"Паровой Будильник",            price:192,   category:"machinery",  rarity:"common",    desc:"Гудит и испускает пар ровно в назначенный час. Опоздать на поезд невозможно.",       code:"ALM", stock:28, isNew:true  },
+        { id:13, name:"Разностная Машина (мини)",     price:4320,  category:"machinery",  rarity:"legendary", desc:"Уменьшенная копия машины Бэббиджа. Способна вычислять логарифмы до 6 знаков.",       code:"DIF", stock:1,  isNew:true  },
+        { id:2,  name:"Цилиндр «Джентльмен»",        price:150,   category:"apparel",    rarity:"common",    desc:"Чёрный шёлк, ручная работа лондонских мастеров. Размеры 54–62.",                    code:"HAT", stock:42, isNew:false },
+        { id:4,  name:"Трость с секретом",            price:336,   category:"apparel",    rarity:"rare",      desc:"Эбеновое дерево с серебряным набалдашником. Внутри — отделение для бумаг.",          code:"CAN", stock:11, isNew:false },
+        { id:8,  name:"Корсет «Королевский шёлк»",   price:264,   category:"apparel",    rarity:"common",    desc:"Подчеркнёт статность любой леди. Атласные вставки, стальные косточки.",              code:"COR", stock:19, isNew:false },
+        { id:14, name:"Перчатки из кожи ягнёнка",    price:108,   category:"apparel",    rarity:"common",    desc:"Мягкая кожа, идеальная посадка, золотые пуговицы на запястье. 8 цветов.",            code:"GLV", stock:34, isNew:false },
+        { id:15, name:"Шаль кашмирская",              price:480,   category:"apparel",    rarity:"rare",      desc:"Привезена напрямую из Кашмирской долины. Узор пейсли, натуральная окраска.",          code:"SHL", stock:9,  isNew:false },
+        { id:16, name:"Фрак парадный",                price:960,   category:"apparel",    rarity:"epic",      desc:"Безупречный покрой для государственных приёмов и оперы. Хвостатый, лацканы атлас.", code:"FRK", stock:2,  isNew:true  },
+        { id:5,  name:"Набор для чайной церемонии",  price:420,   category:"curiosities",rarity:"rare",      desc:"Тончайший костяной фарфор из Веджвуда. Сервиз на 6 персон.",                         code:"TEA", stock:8,  isNew:false },
+        { id:10, name:"Статуэтка из слоновой кости", price:2520,  category:"curiosities",rarity:"legendary", desc:"Редчайший лот, доставленный из Ост-Индской компании. Сертификат подлинности.",        code:"IVR", stock:1,  isNew:false },
+        { id:17, name:"Глобус с тайным отделением",  price:960,   category:"curiosities",rarity:"epic",      desc:"Внутри скрыт вместительный сейф для ценных документов и монет.",                     code:"GLB", stock:3,  isNew:true  },
+        { id:18, name:"Набор для спиритизма",         price:720,   category:"curiosities",rarity:"rare",      desc:"Планшетка, свечи, зеркало. Всё необходимое для связи с потусторонним миром.",        code:"SPI", stock:6,  isNew:false },
+        { id:19, name:"Тоник бодрости д-ра Честера", price:48,    category:"apothecary", rarity:"common",    desc:"Запатентованный эликсир из 23 трав и минералов. Рекомендован лейб-медиком.",         code:"TON", stock:55, isNew:false },
+        { id:20, name:"Лауданум «Дама с вуалью»",    price:96,    category:"apothecary", rarity:"rare",      desc:"Настойка опия и спирта. Применять с осторожностью, не более 20 капель в день.",       code:"LAU", stock:12, isNew:false },
+        { id:21, name:"Гальваническая мазь",          price:72,    category:"apothecary", rarity:"common",    desc:"Против ревматизма и подагры. Состав засекречен. Патент № 4472-B.",                   code:"MAZ", stock:40, isNew:true  },
+        { id:22, name:"Порошок от лихорадки",         price:240,   category:"apothecary", rarity:"epic",      desc:"Привезён из Индии. Единственное известное средство против тропической лихорадки.",    code:"FVR", stock:4,  isNew:false },
+        { id:23, name:"Тоник для волос «Меркатор»",  price:120,   category:"apothecary", rarity:"rare",      desc:"Останавливает выпадение, придаёт зеркальный блеск. Одобрен Её Величеством.",         code:"HRT", stock:17, isNew:false },
+        { id:24, name:"Шерлок Холмс: Полное собрание",price:360,  category:"literature", rarity:"rare",      desc:"Все повести и рассказы, с оригинальными иллюстрациями Сидни Пэджета. 2 тома.",       code:"HOL", stock:14, isNew:false },
+        { id:25, name:"Атлас Британской Империи",     price:720,   category:"literature", rarity:"epic",      desc:"Подробнейшие карты всех колоний. Позолоченный переплёт, масштаб 1:2 000 000.",        code:"ATL", stock:3,  isNew:false },
+        { id:26, name:"Карманный словарь джентльмена",price:60,   category:"literature", rarity:"common",    desc:"3 000 слов для корректной беседы в любом обществе. Кожаный переплёт, гильзовый обрез.",code:"DCT", stock:50, isNew:false },
+        { id:27, name:"Тайный дневник агента",        price:1440,  category:"literature", rarity:"legendary", desc:"Подлинные записи офицера разведки Её Величества. Единственный сохранившийся экземпляр.",code:"SPY",stock:1, isNew:true  },
+    ];
+
+    const PROMO_CODES = {
+        'VICTORIA10': { label: 'Скидка 10% (VICTORIA10)', rate: 0.10 },
+        'LONDON20':   { label: 'Скидка 20% (LONDON20)',   rate: 0.20 },
+        'EMPORIUM15': { label: 'Скидка 15% (EMPORIUM15)', rate: 0.15 },
+    };
+
+    const rarityLabels = {
+        common:    'Ремесленный',
+        rare:      'Отборный',
+        epic:      'Патентованный',
+        legendary: 'Августейший'
+    };
+
+    const catNames = {
+        machinery:   'Механизмы',
+        apparel:     'Гардероб',
+        curiosities: 'Диковины',
+        apothecary:  'Аптека',
+        literature:  'Словесность'
+    };
+
+    const FEATURED_RARITIES = ['legendary', 'epic'];
+    const featuredProducts = products.filter(p => FEATURED_RARITIES.includes(p.rarity));
+
+    let cart           = JSON.parse(localStorage.getItem('victorianCart'))     || [];
+    let wishlist       = JSON.parse(localStorage.getItem('victorianWishlist')) || [];
+    let recentlyViewed = JSON.parse(localStorage.getItem('victorianRecent'))   || [];
+    let activeRarities = new Set();
+    let maxPrice       = 11000;
+    let appliedPromo   = null;
+    let featuredIndex  = 0;
+    let featuredTimer;
+    let searchDebounceTimer;
+
+    const grid                 = document.getElementById('productGrid');
+    const searchInput          = document.getElementById('searchInput');
+    const categoryFilter       = document.getElementById('categoryFilter');
+    const sortOrder            = document.getElementById('sortOrder');
+    const wishlistFilter       = document.getElementById('wishlistFilter');
+    const wishlistCount        = document.getElementById('wishlistCount');
+    const clearFiltersBtn      = document.getElementById('clearFiltersBtn');
+    const priceSlider          = document.getElementById('priceSlider');
+    const maxPriceLabel        = document.getElementById('maxPriceLabel');
+    const modal                = document.getElementById('productModal');
+    const modalContent         = document.getElementById('modalContent');
+    const toast                = document.getElementById('toast');
+    const controlPanel         = document.getElementById('controlPanel');
+    const panelHandle          = document.getElementById('panelHandle');
+    const cartBadge            = document.getElementById('cartBadge');
+    const cartItemsContainer   = document.getElementById('cartItemsContainer');
+    const cartTotal            = document.getElementById('cartTotal');
+    const cartFooterContent    = document.getElementById('cartFooterContent');
+    const emptyCartMessage     = document.getElementById('emptyCartMessage');
+    const promoInput           = document.getElementById('promoInput');
+    const promoBtn             = document.getElementById('promoBtn');
+    const promoFeedback        = document.getElementById('promoFeedback');
+    const promoLine            = document.getElementById('promoLine');
+    const promoLabel           = document.getElementById('promoLabel');
+    const promoAmount          = document.getElementById('promoAmount');
+    const checkoutBtn          = document.getElementById('checkoutBtn');
+    const checkoutModal        = document.getElementById('checkoutModal');
+    const closeCheckoutModalBtn= document.getElementById('closeCheckoutModal');
+    const checkoutCard         = document.getElementById('checkoutCard');
+    const registrationForm     = document.getElementById('registrationForm');
+    const steps                = document.querySelectorAll('.step-content');
+    const nextBtns             = document.querySelectorAll('.next-btn');
+    const prevBtns             = document.querySelectorAll('.prev-btn');
+    const progressBar          = document.getElementById('progressBar');
+    const successState         = document.getElementById('successState');
+    const closeSuccessBtn      = document.getElementById('closeSuccessBtn');
+    const successMessage       = document.getElementById('successMessage');
+    let currentStep = 1;
+    const totalSteps = steps.length;
+
+    const formatPrice = (totalPence) => {
+        const pounds = Math.floor(totalPence / 240);
+        const remaining = totalPence % 240;
+        const shillings = Math.floor(remaining / 12);
+        const pence = remaining % 12;
+        let r = '';
+        if (pounds > 0)   r += `£${pounds}. `;
+        if (shillings > 0) r += `${shillings}s. `;
+        if (pence > 0 || r === '') r += `${pence}d.`;
+        return r.trim();
+    };
+
+    let toastTimer;
+    function showToast(message, type = 'default') {
+        clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 text-paper border border-brass px-8 py-4 rounded-sm shadow-2xl z-[80] font-vintage italic text-center min-w-[300px] pointer-events-none';
+        const typeClass = { success:'toast-success', error:'toast-error', info:'toast-info', promo:'toast-promo' }[type] || '';
+        if (typeClass) toast.classList.add(typeClass); else toast.classList.add('bg-mahogany');
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+    }
+
+    function sanitizeHTML(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+    }
+
+    function stockColor(p) {
+        if (p.stock === 0) return '#8b0000';
+        if (p.stock <= 3)  return '#b5894b';
+        return '#4a6741';
+    }
+    function stockWidth(p) {
+        if (p.stock === 0) return 100;
+        const max = p.rarity === 'legendary' ? 2 : p.rarity === 'epic' ? 5 : p.rarity === 'rare' ? 15 : 50;
+        return Math.min(100, Math.round((p.stock / max) * 100));
+    }
+    function stockLabel(p) {
+        if (p.stock === 0) return 'Нет в наличии';
+        if (p.stock === 1) return '⚠ Последний экземпляр';
+        if (p.stock <= 3)  return `⚠ Осталось: ${p.stock}`;
+        return '';
+    }
+
+    function renderFeatured() {
+        const p = featuredProducts[featuredIndex];
+        const dotsEl = document.getElementById('featuredDots');
+        const contentEl = document.getElementById('featuredContent');
+
+        dotsEl.innerHTML = featuredProducts.map((_, i) =>
+            `<button class="featured-dot ${i === featuredIndex ? 'active' : ''}" data-fi="${i}" aria-label="Слайд ${i+1}"></button>`
+        ).join('');
+
+        contentEl.innerHTML = `
+            <div class="item-stamp shrink-0" style="width:80px;height:80px;font-size:32px;background:rgba(181,137,75,0.15);border-color:rgba(181,137,75,0.4);color:rgba(244,236,216,0.55)">${p.code[0]}</div>
+            <div class="flex-1">
+                <div class="flex gap-2 items-center flex-wrap mb-2">
+                    <span class="text-[10px] uppercase font-bold tracking-widest" style="color:var(--brass)">${catNames[p.category]}</span>
+                    ${p.isNew ? '<span class="badge-new">Новинка</span>' : ''}
+                </div>
+                <h3 class="text-2xl md:text-3xl font-bold font-vintage italic mb-2" style="color:var(--paper)">${p.name}</h3>
+                <p class="italic text-sm mb-4 leading-relaxed" style="color:rgba(244,236,216,0.65)">${p.desc}</p>
+                <div class="flex items-center gap-4 flex-wrap">
+                    <span class="text-2xl font-bold font-vintage" style="color:var(--brass)">${formatPrice(p.price)}</span>
+                    ${p.stock > 0 ? `
+                        <button data-buy-now-id="${p.id}" class="btn-buy-now btn-vintage px-6 py-2 text-sm shadow-md" style="background-color:#2d5a27">Приобрести</button>
+                        <button data-id="${p.id}" class="btn-buy text-sm italic border-b border-dashed transition-colors" style="color:var(--brass);border-color:rgba(181,137,75,0.4)">+ в саквояж</button>
+                    ` : '<span class="text-sm italic font-bold" style="color:var(--error)">Нет в наличии</span>'}
+                </div>
+            </div>
+        `;
+        contentEl.classList.remove('featured-fade');
+        void contentEl.offsetWidth;
+        contentEl.classList.add('featured-fade');
+    }
+
+    function startFeaturedRotation() {
+        clearInterval(featuredTimer);
+        featuredTimer = setInterval(() => {
+            featuredIndex = (featuredIndex + 1) % featuredProducts.length;
+            renderFeatured();
+        }, 6000);
+    }
+
+    document.getElementById('featuredDots').addEventListener('click', e => {
+        const btn = e.target.closest('[data-fi]');
+        if (!btn) return;
+        featuredIndex = Number(btn.dataset.fi);
+        renderFeatured();
+        startFeaturedRotation();
+    });
+
+    function addRecentlyViewed(id) {
+        recentlyViewed = [id, ...recentlyViewed.filter(r => r !== id)].slice(0, 5);
+        localStorage.setItem('victorianRecent', JSON.stringify(recentlyViewed));
+        renderRecentlyViewed();
+    }
+
+    function renderRecentlyViewed() {
+        const section = document.getElementById('recentlyViewedSection');
+        const list    = document.getElementById('recentlyViewedList');
+        const items   = recentlyViewed.map(id => products.find(p => p.id === id)).filter(Boolean);
+        if (items.length === 0) { section.style.display = 'none'; return; }
+        section.style.display = 'block';
+        list.innerHTML = items.map(p => `
+            <button data-view-id="${p.id}"
+                class="btn-view shrink-0 paper-card text-left p-3 rounded-sm border border-accent/30 hover:border-accent transition-colors"
+                style="min-width:140px;max-width:160px">
+                <div class="text-[9px] uppercase font-bold mb-1" style="color:var(--accent)">${rarityLabels[p.rarity]}</div>
+                <div class="text-sm font-bold text-mahogany italic leading-snug mb-1">${p.name}</div>
+                <div class="text-xs font-vintage font-bold">${formatPrice(p.price)}</div>
+            </button>
+        `).join('');
+    }
+
+    function renderProducts(data) {
+        grid.innerHTML = '';
+        if (data.length === 0) {
+            grid.innerHTML = `<div class="col-span-full text-center text-accent italic opacity-70 py-10">
+                По вашему запросу ничего не найдено...<br>
+                <button id="gridClearFilters" class="mt-3 text-xs text-mahogany italic border-b border-dashed border-mahogany">Сбросить фильтры</button>
+            </div>`;
+            document.getElementById('gridClearFilters')?.addEventListener('click', clearAllFilters);
+            return;
+        }
+        const html = data.map((p, i) => {
+            const isWishlisted = wishlist.includes(p.id);
+            const isSoldOut    = p.stock === 0;
+            const heartClass   = isWishlisted ? 'text-error' : 'text-accent opacity-30 hover:opacity-80';
+            const sLabel       = stockLabel(p);
+
+            return `
+            <div class="paper-card product-card p-6 flex flex-col h-full animate-ink rarity-${p.rarity} cat-${p.category} relative overflow-hidden"
+                 style="animation-delay:${i * 0.06}s">
+                ${isSoldOut ? `<div class="sold-out-overlay"><div class="sold-out-stamp">Распродано</div></div>` : ''}
+                <div class="flex justify-between items-start mb-4">
+                    <div class="item-stamp">${p.code[0]}</div>
+                    <div class="flex items-center gap-2 flex-wrap justify-end">
+                        ${p.isNew ? '<span class="badge-new">Новинка</span>' : ''}
+                        <button data-wishlist-id="${p.id}" class="btn-wishlist text-3xl leading-none transition-transform hover:scale-110 z-10 ${heartClass}"
+                            title="${isWishlisted ? 'Убрать из желаемого' : 'В желаемое'}">${isWishlisted ? '♥' : '♡'}</button>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold mb-1 text-mahogany italic">${p.name}</h3>
+                <p class="text-[10px] uppercase text-accent/70 font-bold mb-2">${catNames[p.category]} · ${rarityLabels[p.rarity]}</p>
+                <p class="text-sm italic mb-4 leading-tight opacity-80">${p.desc}</p>
+                ${sLabel ? `<p class="text-[11px] font-bold mb-2" style="color:${stockColor(p)}">${sLabel}</p>` : ''}
+                <div class="mb-4">
+                    <div class="stock-bar w-full bg-accent/10 rounded-full overflow-hidden" style="height:3px">
+                        <div class="stock-bar" style="width:${stockWidth(p)}%;background:${stockColor(p)}"></div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4 mt-auto">
+                    <div class="text-lg font-bold border-b border-accent/20 pb-2">${formatPrice(p.price)}</div>
+                    <div class="flex gap-2">
+                        <button data-buy-now-id="${p.id}" class="btn-buy-now btn-vintage flex-1 py-2 text-[12px] shadow-md ${isSoldOut ? 'opacity-40 cursor-not-allowed' : ''}" style="background-color:#2d5a27" ${isSoldOut ? 'disabled' : ''}>Приобрести</button>
+                        <button data-id="${p.id}" class="btn-buy border border-accent/30 hover:border-accent px-2 rounded-sm text-[10px] font-bold uppercase transition-opacity ${isSoldOut ? 'opacity-20 cursor-not-allowed' : 'opacity-60 hover:opacity-100'}" title="В саквояж" ${isSoldOut ? 'disabled' : ''}>+ Саквояж</button>
+                        <button data-view-id="${p.id}" class="btn-view border border-accent/30 hover:border-accent px-2 rounded-sm text-[10px] font-bold uppercase opacity-60 hover:opacity-100 transition-opacity">Опись</button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+        grid.insertAdjacentHTML('beforeend', html);
+    }
+
+    function updateUI() {
+        const term     = searchInput.value.toLowerCase().trim();
+        const category = categoryFilter.value;
+        const sort     = sortOrder.value;
+        const onlyWish = wishlistFilter.checked;
+
+        let filtered = products.filter(p => {
+            const matchSearch   = !term     || p.name.toLowerCase().includes(term) || p.desc.toLowerCase().includes(term);
+            const matchCategory = category === 'all' || p.category === category;
+            const matchRarity   = activeRarities.size === 0 || activeRarities.has(p.rarity);
+            const matchPrice    = p.price <= maxPrice;
+            const matchWishlist = !onlyWish || wishlist.includes(p.id);
+            return matchSearch && matchCategory && matchRarity && matchPrice && matchWishlist;
+        });
+
+        if (sort === 'low')  filtered.sort((a,b) => a.price - b.price);
+        if (sort === 'high') filtered.sort((a,b) => b.price - a.price);
+        if (sort === 'name') filtered.sort((a,b) => a.name.localeCompare(b.name, 'ru'));
+
+        wishlistCount.textContent = wishlist.length;
+        renderProducts(filtered);
+    }
+
+    function clearAllFilters() {
+        searchInput.value       = '';
+        categoryFilter.value    = 'all';
+        sortOrder.value         = 'default';
+        wishlistFilter.checked  = false;
+        activeRarities          = new Set();
+        maxPrice                = 11000;
+        priceSlider.value       = 11000;
+        maxPriceLabel.textContent = 'любая';
+        document.querySelectorAll('.rarity-chip').forEach(c => {
+            c.classList.remove('on');
+            if (c.dataset.rarity === 'all') c.classList.add('on');
+        });
+        updateSliderFill();
+        updateUI();
+    }
+
+    clearFiltersBtn.addEventListener('click', clearAllFilters);
+
+    document.getElementById('rarityChips').addEventListener('click', e => {
+        const chip = e.target.closest('.rarity-chip');
+        if (!chip) return;
+        const r = chip.dataset.rarity;
+        if (r === 'all') {
+            activeRarities = new Set();
+            document.querySelectorAll('.rarity-chip').forEach(c => c.classList.remove('on'));
+            chip.classList.add('on');
+        } else {
+            document.querySelector('.chip-all').classList.remove('on');
+            if (activeRarities.has(r)) { activeRarities.delete(r); chip.classList.remove('on'); }
+            else { activeRarities.add(r); chip.classList.add('on'); }
+            if (activeRarities.size === 0) document.querySelector('.chip-all').classList.add('on');
+        }
+        updateUI();
+    });
+
+    function updateSliderFill() {
+        const pct = (priceSlider.value / priceSlider.max) * 100;
+        priceSlider.style.background = `linear-gradient(to right, var(--brass) 0%, var(--brass) ${pct}%, #c9b99a ${pct}%)`;
+    }
+    priceSlider.addEventListener('input', () => {
+        maxPrice = Number(priceSlider.value);
+        maxPriceLabel.textContent = maxPrice >= 11000 ? 'любая' : formatPrice(maxPrice);
+        updateSliderFill();
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(updateUI, 150);
+    });
+
+    function saveWishlist() {
+        localStorage.setItem('victorianWishlist', JSON.stringify(wishlist));
+        wishlistCount.textContent = wishlist.length;
+    }
+
+    function saveCart() { localStorage.setItem('victorianCart', JSON.stringify(cart)); }
+
+    function animateCartBadge() {
+        cartBadge.classList.remove('animate-jump');
+        void cartBadge.offsetWidth;
+        cartBadge.classList.add('animate-jump');
+    }
+
+    function cartSubtotal() {
+        return cart.reduce((s, item) => s + item.price * item.quantity, 0);
+    }
+
+    function renderCart() {
+        cartItemsContainer.innerHTML = '';
+        const total = cart.reduce((s, i) => s + i.quantity, 0);
+        cartBadge.textContent = total;
+
+        if (cart.length === 0) {
+            cartFooterContent.classList.add('hidden');
+            emptyCartMessage.classList.remove('hidden');
+            return;
+        }
+        cartFooterContent.classList.remove('hidden');
+        emptyCartMessage.classList.add('hidden');
+
+        cartItemsContainer.innerHTML = cart.map(item => `
+            <div class="flex flex-col p-4 border border-accent/20 bg-white/40 shadow-sm relative pr-10 rounded-sm">
+                <button class="remove-item absolute top-3 right-3 text-accent hover:text-mahogany font-bold text-xl" data-id="${item.id}" aria-label="Удалить товар">&times;</button>
+                <span class="font-bold text-mahogany italic text-lg mb-2">${item.name}</span>
+                <div class="flex justify-between items-center mt-2 border-t border-accent/20 pt-3">
+                    <div class="flex items-center gap-2 border border-accent/40 rounded-sm bg-paper px-1 shadow-inner">
+                        <button class="qty-btn text-accent hover:text-mahogany px-3 py-1 text-lg" data-action="minus" data-id="${item.id}" aria-label="Меньше">-</button>
+                        <span class="text-base font-bold w-6 text-center">${item.quantity}</span>
+                        <button class="qty-btn text-accent hover:text-mahogany px-3 py-1 text-lg" data-action="plus" data-id="${item.id}" aria-label="Больше">+</button>
+                    </div>
+                    <span class="font-vintage text-lg font-bold">${formatPrice(item.price * item.quantity)}</span>
+                </div>
+            </div>
+        `).join('');
+
+        const subtotal  = cartSubtotal();
+        const discount  = appliedPromo ? Math.round(subtotal * appliedPromo.rate) : 0;
+        const finalTotal = subtotal - discount;
+
+        if (appliedPromo) {
+            promoLine.classList.remove('hidden');
+            promoLabel.textContent  = appliedPromo.label;
+            promoAmount.textContent = '− ' + formatPrice(discount);
+        } else {
+            promoLine.classList.add('hidden');
+        }
+        cartTotal.textContent = formatPrice(finalTotal);
+    }
+
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        if (!product || product.stock === 0) return;
+        const existing = cart.find(i => i.id === productId);
+        if (existing) existing.quantity += 1;
+        else cart.push({ ...product, quantity: 1 });
+        saveCart();
+        renderCart();
+        animateCartBadge();
+        showToast(`«${product.name}» уложен в саквояж.`, 'success');
+    }
+
+    promoBtn.addEventListener('click', () => {
+        const code = promoInput.value.trim().toUpperCase();
+        if (!code) return;
+        const promo = PROMO_CODES[code];
+        if (promo) {
+            appliedPromo = promo;
+            promoFeedback.textContent  = `✓ Промо-код применён: ${promo.label}`;
+            promoFeedback.style.color  = 'var(--success)';
+            promoFeedback.classList.remove('hidden');
+            promoInput.disabled = true;
+            promoBtn.disabled   = true;
+            renderCart();
+            showToast(`Промо «${code}» — ${Math.round(promo.rate*100)}% скидка!`, 'promo');
+        } else {
+            promoFeedback.textContent = '✗ Неверный промо-код';
+            promoFeedback.style.color = 'var(--error)';
+            promoFeedback.classList.remove('hidden');
+            showToast('Промо-код не найден.', 'error');
+        }
+    });
+    promoInput.addEventListener('keydown', e => { if (e.key === 'Enter') promoBtn.click(); });
+
+    function delegateGridClick(e) {
+        const wishlistBtn = e.target.closest('.btn-wishlist');
+        if (wishlistBtn) {
+            const id = Number(wishlistBtn.dataset.wishlistId);
+            const idx = wishlist.indexOf(id);
+            if (idx > -1) { wishlist.splice(idx, 1); showToast('Изъято из списка желаний.', 'info'); }
+            else           { wishlist.push(id);       showToast('Занесено в список желаний.', 'success'); }
+            saveWishlist();
+            updateUI();
+            return;
+        }
+        const buyBtn = e.target.closest('.btn-buy');
+        if (buyBtn && !buyBtn.disabled) { addToCart(Number(buyBtn.dataset.id)); return; }
+
+        const buyNowBtn = e.target.closest('.btn-buy-now');
+        if (buyNowBtn && !buyNowBtn.disabled) {
+            const id = Number(buyNowBtn.dataset.buyNowId);
+            if (!cart.find(i => i.id === id)) addToCart(id);
+            checkoutBtn.click();
+            return;
+        }
+        const viewBtn = e.target.closest('.btn-view');
+        if (viewBtn) { openModal(Number(viewBtn.dataset.viewId)); return; }
+    }
+
+    grid.addEventListener('click', delegateGridClick);
+    document.getElementById('featuredContent').addEventListener('click', delegateGridClick);
+
+    document.getElementById('recentlyViewedList').addEventListener('click', e => {
+        const btn = e.target.closest('.btn-view');
+        if (btn) openModal(Number(btn.dataset.viewId));
+    });
+
+    cartItemsContainer.addEventListener('click', e => {
+        const removeBtn = e.target.closest('.remove-item');
+        if (removeBtn) {
+            cart = cart.filter(i => i.id !== Number(removeBtn.dataset.id));
+            saveCart(); renderCart(); return;
+        }
+        const qtyBtn = e.target.closest('.qty-btn');
+        if (qtyBtn) {
+            const id   = Number(qtyBtn.dataset.id);
+            const item = cart.find(i => i.id === id);
+            if (!item) return;
+            if (qtyBtn.dataset.action === 'plus')  item.quantity += 1;
+            if (qtyBtn.dataset.action === 'minus') { item.quantity -= 1; if (item.quantity <= 0) cart = cart.filter(i => i.id !== id); }
+            saveCart(); renderCart();
+        }
+    });
+
+    function openModal(id) {
+        const p = products.find(pr => pr.id === id);
+        if (!p) return;
+        addRecentlyViewed(id);
+
+        const related = products.filter(r => r.category === p.category && r.id !== p.id).slice(0, 3);
+        const relatedHTML = related.length ? `
+            <div class="mt-6 pt-4 border-t border-accent/30">
+                <p class="text-[10px] uppercase font-bold text-accent mb-3">☙ Из того же отдела</p>
+                <div class="grid grid-cols-3 gap-2">
+                    ${related.map(r => `
+                        <button data-view-id="${r.id}" class="related-card btn-view text-left">
+                            <div class="text-[9px] uppercase font-bold mb-1" style="color:var(--accent)">${rarityLabels[r.rarity]}</div>
+                            <div class="text-xs font-bold text-mahogany italic leading-snug mb-1">${r.name}</div>
+                            <div class="text-xs font-vintage font-bold">${formatPrice(r.price)}</div>
+                        </button>
+                    `).join('')}
+                </div>
+            </div>` : '';
+
+        const sLabel = stockLabel(p);
+        modalContent.innerHTML = `
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="shrink-0 flex flex-col items-center gap-3">
+                    <div class="item-stamp" style="width:80px;height:80px;font-size:32px">${p.code}</div>
+                    <span class="text-[9px] border px-2 py-1 font-bold tracking-tight uppercase" style="border-color:var(--brass);color:var(--brass)">${rarityLabels[p.rarity]}</span>
+                    ${p.isNew ? '<span class="badge-new">Новинка</span>' : ''}
+                </div>
+                <div class="flex-1">
+                    <p class="uppercase tracking-widest text-[10px] font-bold italic" style="color:var(--accent)">${catNames[p.category]}</p>
+                    <h2 id="modalProductTitle" class="text-3xl font-bold text-mahogany mb-3 mt-1 italic">${p.name}</h2>
+                    <div class="divider" style="margin:10px 0"></div>
+                    <p class="text-ink mb-2 italic leading-relaxed">«${p.desc}»</p>
+                    ${sLabel ? `<p class="text-sm font-bold mb-3" style="color:${stockColor(p)}">${sLabel}</p>` : ''}
+                    <div class="text-3xl font-bold text-accent mb-6 font-vintage">${formatPrice(p.price)}</div>
+                    <div class="flex gap-3 flex-wrap">
+                        ${p.stock > 0 ? `
+                            <button data-buy-now-id="${p.id}" class="btn-buy-now btn-vintage flex-1 py-3 text-base shadow-xl" style="background-color:#2d5a27">Оформить сейчас</button>
+                            <button data-id="${p.id}" class="btn-buy btn-vintage flex-1 py-3 text-base shadow-xl">В саквояж</button>
+                        ` : '<p class="text-error italic font-bold">Товар отсутствует в наличии</p>'}
+                    </div>
+                </div>
+            </div>
+            ${relatedHTML}
+        `;
+        modal.style.display = 'flex';
+        document.getElementById('closeModal').focus();
+
+        modalContent.addEventListener('click', delegateGridClick, { once: false });
+        modalContent.querySelectorAll('.btn-view').forEach(btn => {
+            btn.addEventListener('click', () => { modal.style.display = 'none'; openModal(Number(btn.dataset.viewId)); });
+        });
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => modal.style.display = 'none');
+
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (modal.style.display !== 'none') modal.style.display = 'none';
+        if (checkoutModal.style.display !== 'none') closeCheckout();
+    });
+    window.addEventListener('click', e => {
+        if (e.target === modal) modal.style.display = 'none';
+        if (e.target === checkoutModal) closeCheckout();
+    });
+
+    const emailRegex     = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const ukPostalRegex  = /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i;
+
+    document.getElementById('email').addEventListener('input', function () {
+        const ok = emailRegex.test(this.value);
+        this.classList.toggle('valid-input', ok && this.value.length > 0);
+        this.classList.toggle('invalid-input', !ok && this.value.length > 0);
+        document.getElementById('emailError').classList.toggle('visible', !ok && this.value.length > 0);
+        this.setCustomValidity(ok ? '' : 'Неверный формат почты');
+    });
+
+    const zipInput = document.getElementById('zipCode');
+    zipInput.addEventListener('input', function () {
+        this.value = this.value.toUpperCase();
+        const ok = ukPostalRegex.test(this.value.trim());
+        this.classList.toggle('valid-input', ok);
+        this.classList.toggle('invalid-input', !ok && this.value.length > 0);
+        document.getElementById('zipCodeError').classList.toggle('visible', !ok && this.value.length > 0);
+        this.setCustomValidity(ok ? '' : 'Неверный индекс');
+    });
+
+    ['fullName', 'address'].forEach(id => {
+        document.getElementById(id).addEventListener('input', function () {
+            const ok = this.value.trim().length > 0;
+            this.classList.toggle('valid-input', ok);
+            this.classList.toggle('invalid-input', !ok);
+            this.setCustomValidity(ok ? '' : 'Обязательное поле');
+            document.getElementById(id + 'Error')?.classList.toggle('visible', !ok);
+        });
+    });
+
+    const cardInput = document.getElementById('cardNumber');
+    const cardIcon  = document.getElementById('cardIcon');
+    const svgVisa = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20" viewBox="0 0 50 30"><rect width="50" height="30" rx="4" fill="#1A1F71"/><text x="10" y="20" fill="white" font-family="Arial" font-weight="bold" font-style="italic" font-size="14">VISA</text></svg>`;
+    const svgMC   = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20" viewBox="0 0 50 30"><rect width="50" height="30" rx="4" fill="#141414"/><circle cx="18" cy="15" r="10" fill="#EB001B" opacity="0.9"/><circle cx="32" cy="15" r="10" fill="#F79E1B" opacity="0.9"/></svg>`;
+    const svgCard = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h20"/><path d="M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>`;
+
+    cardInput.addEventListener('input', function () {
+        let v = this.value.replace(/\D/g, '');
+        cardIcon.innerHTML  = v.startsWith('4') ? svgVisa : v.startsWith('5') ? svgMC : svgCard;
+        cardIcon.classList.toggle('opacity-50', !v.startsWith('4') && !v.startsWith('5'));
+        if (v.length > 0) v = v.match(/.{1,4}/g).join(' ');
+        this.value = v;
+        const ok = this.value.length === 19;
+        this.classList.toggle('valid-input', ok);
+        this.setCustomValidity(ok ? '' : 'Введите 16 цифр');
+        document.getElementById('cardNumberError').classList.toggle('visible', !ok && this.value.length > 0);
+    });
+
+    const expiryInput = document.getElementById('expiryDate');
+    expiryInput.addEventListener('input', function (e) {
+        let v = this.value.replace(/\D/g, '');
+        if (v.length >= 2) {
+            let m = parseInt(v.substring(0,2));
+            if (m > 12) v = '12' + v.substring(2);
+            if (m === 0) v = '01' + v.substring(2);
+        }
+        if (v.length > 2) v = v.substring(0,2) + ' / ' + v.substring(2,4);
+        else if (v.length === 2 && e.inputType !== 'deleteContentBackward') v = v + ' / ';
+        this.value = v;
+        const expiryError = document.getElementById('expiryDateError');
+        if (this.value.length === 7) {
+            const [mo, yr] = this.value.split(' / ').map(Number);
+            const expDate = new Date(2000 + yr, mo);
+            const now = new Date(); now.setDate(1); now.setHours(0,0,0,0);
+            if (expDate <= now) {
+                this.classList.add('invalid-input'); this.classList.remove('valid-input');
+                expiryError.textContent = 'Срок действия карты истёк';
+                expiryError.classList.add('visible');
+                this.setCustomValidity('Просрочена');
+            } else {
+                this.classList.add('valid-input'); this.classList.remove('invalid-input');
+                expiryError.classList.remove('visible'); this.setCustomValidity('');
+            }
+        } else {
+            this.classList.remove('valid-input');
+            this.setCustomValidity('Формат ММ / ГГ');
+        }
+    });
+
+    const cvvInput = document.getElementById('cvv');
+    cvvInput.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g,'');
+        const ok = this.value.length === 3;
+        this.classList.toggle('valid-input', ok);
+        this.classList.remove('invalid-input');
+        this.setCustomValidity(ok ? '' : '3 цифры');
+        document.getElementById('cvvError').classList.toggle('visible', !ok && this.value.length > 0);
+    });
+
+    function isLuhnValid(str) {
+        const digits = str.replace(/\D/g,'');
+        if (digits.length !== 16) return false;
+        let sum = 0, even = false;
+        for (let i = digits.length - 1; i >= 0; i--) {
+            let d = parseInt(digits[i], 10);
+            if (even) { d *= 2; if (d > 9) d -= 9; }
+            sum += d; even = !even;
+        }
+        return (sum % 10) === 0;
+    }
+
+    function updateProgressBar() {
+        progressBar.style.width = `${((currentStep - 1) / totalSteps) * 100}%`;
+    }
+
+    function showStep(n) {
+        steps.forEach(s => s.classList.remove('active'));
+        document.querySelector(`.step-content[data-step="${n}"]`).classList.add('active');
+        currentStep = n;
+        updateProgressBar();
+    }
+
+    function isStepValid(n) {
+        const inputs = document.querySelector(`.step-content[data-step="${n}"]`).querySelectorAll('input[required]');
+        let valid = true;
+        inputs.forEach(inp => {
+            const empty   = inp.value.trim() === '';
+            const invalid = !inp.checkValidity() || empty;
+            if (invalid) {
+                valid = false;
+                inp.classList.add('invalid-input'); inp.classList.remove('valid-input');
+                document.getElementById(inp.id + 'Error')?.classList.add('visible');
+            }
+        });
+        return valid;
+    }
+
+    function triggerShake() {
+        checkoutCard.classList.add('shake-animation');
+        setTimeout(() => checkoutCard.classList.remove('shake-animation'), 500);
+    }
+
+    nextBtns.forEach(b => b.addEventListener('click', () => {
+        if (isStepValid(currentStep)) showStep(currentStep + 1); else triggerShake();
+    }));
+    prevBtns.forEach(b => b.addEventListener('click', () => showStep(currentStep - 1)));
+
+    registrationForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!isStepValid(currentStep)) { triggerShake(); return; }
+        if (!isLuhnValid(cardInput.value)) {
+            cardInput.classList.add('invalid-input'); cardInput.classList.remove('valid-input');
+            const err = document.getElementById('cardNumberError');
+            err.textContent = 'Карта отклонена: ошибка контрольной суммы';
+            err.classList.add('visible');
+            triggerShake(); return;
+        }
+        progressBar.style.width = '100%';
+        registrationForm.classList.add('hidden');
+        successMessage.innerHTML = `Регистрация успешна, <strong>${sanitizeHTML(document.getElementById('fullName').value)}</strong>. Курьер уже выехал с Бейкер-стрит.`;
+        successState.classList.remove('hidden'); successState.classList.add('flex');
+        cart = []; appliedPromo = null;
+        promoInput.value = ''; promoInput.disabled = false; promoBtn.disabled = false;
+        promoFeedback.classList.add('hidden');
+        saveCart(); renderCart();
+    });
+
+    checkoutBtn.addEventListener('click', () => {
+        if (cart.length === 0) return;
+        controlPanel.classList.remove('open-touch');
+        checkoutModal.style.display = 'flex';
+        registrationForm.reset(); registrationForm.classList.remove('hidden');
+        successState.classList.add('hidden'); successState.classList.remove('flex');
+        document.querySelectorAll('#registrationForm input').forEach(i => {
+            i.classList.remove('valid-input','invalid-input'); i.setCustomValidity('');
+        });
+        document.querySelectorAll('.field-error').forEach(el => el.classList.remove('visible'));
+        cardIcon.innerHTML = svgCard; cardIcon.classList.add('opacity-50');
+        showStep(1);
+        closeCheckoutModalBtn.focus();
+    });
+
+    const closeCheckout = () => checkoutModal.style.display = 'none';
+    closeCheckoutModalBtn.addEventListener('click', closeCheckout);
+    closeSuccessBtn.addEventListener('click', closeCheckout);
+
+    panelHandle.addEventListener('click', () => controlPanel.classList.toggle('open-touch'));
+    document.addEventListener('click', e => {
+        if (controlPanel.classList.contains('open-touch') && !controlPanel.contains(e.target))
+            controlPanel.classList.remove('open-touch');
+    });
+
+    function init() {
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(updateUI, 220);
+        });
+        categoryFilter.addEventListener('change', updateUI);
+        sortOrder.addEventListener('change', updateUI);
+        wishlistFilter.addEventListener('change', updateUI);
+
+        updateSliderFill();
+        renderFeatured();
+        startFeaturedRotation();
+        renderRecentlyViewed();
+        updateUI();
+        renderCart();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
